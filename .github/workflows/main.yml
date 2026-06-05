@@ -1,0 +1,32 @@
+name: Scanner Ready CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore ScannerReady.sln
+
+      - name: Build
+        run: dotnet build ScannerReady.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ScannerReady.sln --configuration Release --no-build
+
+      - name: Publish
+        run: dotnet publish ScannerReady.csproj --configuration Release --output deploy
